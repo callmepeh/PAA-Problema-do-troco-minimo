@@ -1,5 +1,5 @@
 import time
-import psutil
+import tracemalloc
 import os
 
 def medir_recursos(funcao, *args, **kwargs):
@@ -7,18 +7,18 @@ def medir_recursos(funcao, *args, **kwargs):
     Mede o tempo de execução e o pico de memória consumida por uma função.
     Retorna (resultado, tempo, memoria_kb)
     """
-    processo = psutil.Process(os.getpid())
-    mem_inicial = processo.memory_info().rss
+    tracemalloc.start()
     
     inicio = time.perf_counter()
     resultado = funcao(*args, **kwargs)
     fim = time.perf_counter()
     
-    mem_final = processo.memory_info().rss
+    current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
     
     tempo_execucao = fim - inicio
-    # Diferença de memória em KB (garantindo que não seja negativo por variações do SO)
-    memoria_consumida = max(0, (mem_final - mem_inicial) / 1024)
+    # Pico de memória em KB
+    memoria_consumida = peak / 1024
     
     return resultado, tempo_execucao, memoria_consumida
 
