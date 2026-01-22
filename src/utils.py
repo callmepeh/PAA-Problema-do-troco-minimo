@@ -1,23 +1,35 @@
 import time
+import psutil
+import os
 
-def medir_tempo(funcao, *args, **kwargs):
+def medir_recursos(funcao, *args, **kwargs):
     """
-    Mede o tempo de execução de uma função.
+    Mede o tempo de execução e o pico de memória consumida por uma função.
+    Retorna (resultado, tempo, memoria_kb)
     """
-    inicio = time.time()
+    processo = psutil.Process(os.getpid())
+    mem_inicial = processo.memory_info().rss
+    
+    inicio = time.perf_counter()
     resultado = funcao(*args, **kwargs)
-    fim = time.time()
+    fim = time.perf_counter()
+    
+    mem_final = processo.memory_info().rss
+    
     tempo_execucao = fim - inicio
-    return resultado, tempo_execucao
+    # Diferença de memória em KB (garantindo que não seja negativo por variações do SO)
+    memoria_consumida = max(0, (mem_final - mem_inicial) / 1024)
+    
+    return resultado, tempo_execucao, memoria_consumida
 
-def formatar_resultado(metodo, valor, moedas, resultado, tempo):
+def formatar_resultado(metodo, valor, moedas, resultado, tempo, memoria):
     """
-    Formata a saída dos resultados.
+    Formata a saída dos resultados no terminal.
     """
-    print("-" * 30)
+    print("-" * 40)
     print(f"Método: {metodo}")
-    print(f"Valor do Troco: {valor}")
-    print(f"Moedas Disponíveis: {moedas}")
+    print(f"Valor: {valor} | Moedas: {moedas}")
     print(f"Resultado: {resultado} moedas")
-    print(f"Tempo de Execução: {tempo:.6f} segundos")
-    print("-" * 30)
+    print(f"Tempo: {tempo:.6f} s")
+    print(f"Memória: {memoria:.2f} KB")
+    print("-" * 40)

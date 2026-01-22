@@ -1,4 +1,7 @@
 def ProbTrocoMin(N, S):
+    """
+    Resolve o problema do troco mínimo usando Programação Dinâmica.
+    """
     Opt = [0] * (N + 1)
     numMoedasDisp = len(S)
 
@@ -11,9 +14,10 @@ def ProbTrocoMin(N, S):
 
     return Opt[N]
 
-#teste
-N = 20
-S = [1, 3, 4]
-
-resultado = ProbTrocoMin(N, S)
-print(resultado)
+if __name__ == "__main__":
+    # Teste fornecido pelo usuário
+    N = 20
+    S = [1, 3, 4]
+    resultado = ProbTrocoMin(N, S)
+    print(f"Valor: {N}, Moedas: {S}")
+    print(f"Resultado: {resultado}")
